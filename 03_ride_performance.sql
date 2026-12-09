@@ -13,3 +13,15 @@ SELECT
   COUNTIF(TIMESTAMP_DIFF(end_time, start_time, MINUTE) < 2) AS short_distance_trips,
   COUNTIF(TIMESTAMP_DIFF(end_time, start_time, MINUTE) = 0) AS zero_distance_trip
 FROM `project-28abc657-f997-4076-95f.sql_practise.rides` ;
+
+--categorize rides into short, medium and long
+SELECT
+  CASE 
+  WHEN TIMESTAMP_DIFF(end_time, start_time, MINUTE) <= 10 THEN 'Short (<10)'
+  WHEN TIMESTAMP_DIFF(end_time, start_time, MINUTE) BETWEEN 11 AND 30 THEN 'Medium (between 10 and 30)'
+  ELSE 'Long (> 30)'
+  END AS ride_category,
+  COUNT(*) AS total_rides
+FROM `project-28abc657-f997-4076-95f.sql_practise.rides` 
+GROUP BY ride_category
+ORDER BY total_rides DESC;
