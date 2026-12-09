@@ -1,0 +1,39 @@
+--different memberships and signups
+SELECT
+  u.membership_level,
+  count(ride_id) AS total_rides,
+  AVG(r.distance_km) AS avg_distance_km,
+  AVG(TIMESTAMP_DIFF(end_time, start_time, MINUTE)) AS avg_duration_mins
+FROM `project-28abc657-f997-4076-95f.sql_practise.rides` AS r 
+INNER JOIN `project-28abc657-f997-4076-95f.sql_practise.users` AS u
+ON r.user_id = u.user_id
+GROUP BY u.membership_level
+ORDER BY u.membership_level;
+
+
+--user retention
+WITH new_custumers_signup AS(
+SELECT
+  DATE_TRUNC(DATE(created_at), MONTH) AS signup_month,
+  COUNT(user_id) AS total_signup
+FROM `project-28abc657-f997-4076-95f.sql_practise.users` 
+GROUP BY signup_month
+ORDER BY total_signup DESC
+),
+
+previous_month AS (
+  SELECT
+    *,
+    LAG(total_signup) OVER(ORDER BY signup_month) AS signup_last_month
+  FROM new_custumers_signup
+)
+
+SELECT
+  signup_month,
+  total_signup,
+  signup_last_month,
+  ROUND(
+  SAFE_DIVIDE(total_signup - signup_last_month, NULLIF(signup_last_month, 0))*100, 2
+  ) AS signup_growth_percentage
+FROM previous_month
+ORDER BY signup_month DESC
